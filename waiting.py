@@ -7,7 +7,7 @@ def waiting_times(log):
     """Average valid waits by check-in period and return the excluded row count."""
     visits = log[["visit", "check_in", "visit_start"]].copy()
     for column in ["check_in", "visit_start"]:
-        visits[column] = pd.to_datetime(visits[column], errors="coerce")
+        visits[column] = pd.to_datetime(visits[column], format="%Y-%m-%d %H:%M", errors="coerce")
     visits = visits.dropna().drop_duplicates()
     visits = visits[visits["visit_start"] >= visits["check_in"]].copy()
     # Exclude ambiguous visit IDs rather than choosing a timestamp arbitrarily.
