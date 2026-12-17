@@ -1,105 +1,115 @@
 # Hospital Appointment and Resource Management System
 
-Group 8 - Python Final Project
+Group 8 | Python Final Project
 
 ## 1. Project Description
 
-This project is designed to help hospital staff manage patient appointments and hospital resources. We use Python and publicly available datasets to simulate daily hospital management operations.
+We built this Python program to help hospital staff manage appointments and check which beds are available. Staff can also see how often patients miss appointments and compare morning and afternoon waiting times.
 
 ### Appointment Management
 
-- Load and clean hospital data.
-- Create, cancel, and search appointments.
-- Validate patient IDs, doctor IDs, and appointment dates.
-- Check for scheduling conflicts.
-- Filter appointments by status.
-- Save updated appointment records to a CSV file.
+- Create, cancel and search for appointments.
+- Check patient IDs, doctor IDs and appointment dates.
+- Prevent double bookings for doctors and patients.
+- Filter appointments by status and save the results to a CSV file.
 
-### Resource Management and Data Analysis
+### Bed Management and Reports
 
-- Admit a patient to a free bed, reject duplicate admissions and discharge a patient. A blank patient ID marks a free bed.
-- Count completed visits and no-shows. Of 1,000 source appointments, 846 were completed and 42 were missed. The 112 cancellations are excluded. The no-show rate is 42 / 888 = 4.73%.
-- Compare average minutes from check-in to visit start. The simulated AM and PM groups average 13 and 23 minutes respectively.
+- Check available beds, admit patients and process discharges.
+- Prevent two patients from sharing a bed or one patient from taking two beds.
+- Calculate attendance and no-show rates.
+- Compare average waiting times by check-in time.
+- Save the updated bed list, summary tables and charts.
 
-### Data sources and cleaning
+### Data Sources and Cleaning
 
-The four original CSVs (appointments, patients, doctors and departments) come from the [Hospital Sample Database](https://databasesample.com/datasets/hospital-sample-database), described in our proposal as synthetic CC0 data. Missing notes become empty strings. Attendance uses original records, normalizes status, drops missing IDs/statuses and duplicate ID/status pairs, rejects conflicting outcomes and counts only completed and no_show.
+We used four files from the [Hospital Sample Database](https://databasesample.com/datasets/hospital-sample-database) — `appointments.csv`, `patients.csv`, `doctors.csv` and `departments.csv`. We filled in missing appointment notes with empty strings.
 
-Two **AI-generated demonstration files** supplement the sample. demo_beds.csv assigns six fictional beds using sample patient IDs. demo_waits.csv contains eight independent fictional visits. No clinic records are linked to hospital patients. The original files lack check-in and visit-start timestamps. The proposed Kaggle and GoMask sources are unused. Wait analysis drops missing or invalid timestamps, negative durations and exact duplicates, then excludes ambiguous visit IDs. Check-ins before noon count as AM. The wait comparison illustrates the calculation only.
+For attendance, we cleaned up the status labels and removed rows with missing IDs or statuses. We counted each ID and status pair once. If one ID has conflicting statuses, the program reports an error.
 
-## 2. Project File Structure
+Of the 1,000 appointments, 846 were completed, 42 were missed and 112 were cancelled. We left out cancellations, so the no-show rate was 42 out of 888, or **4.73%**.
 
-- data/: Original datasets.
-- main.ipynb: Main program and demonstration.
-- appointment.py: Appointment class.
-- hospital_manager.py: HospitalManager class.
-- validation.py: ID and date validation functions.
-- appointment_utils.py: Appointment search, filtering, and export functions.
-- test_appointment.py: Pytest tests.
-- README.md: Project documentation.
-- .gitignore: Excludes unnecessary files.
+We used AI-generated data for six beds (`demo_beds.csv`) and eight separate clinic visits (`demo_waits.csv`). Only the bed records use patient IDs from the hospital sample.
 
-- beds.py, attendance.py, waiting.py and charts.py handle ward changes, outcome rates, visit delays and visual reports.
-- test_reports.py covers ward errors, attendance, waiting and booking conflicts.
-- requirements.txt lists installation dependencies.
+We measured waiting time from check-in to the start of the visit. We removed incomplete records, invalid times, negative waits and duplicate rows. We also skipped visit IDs with conflicting records. We grouped visits by whether patients checked in before noon or at noon and later.
 
-## 3. Dependencies and environment
+## 2. Project Files
 
-Use Python 3.12, 3.13 or 3.14 from [python.org](https://www.python.org/downloads/). The commands below use 3.12. Use VS Code for modules and Jupyter Notebook for main.ipynb. Python supplies datetime and unittest. Install pandas, Matplotlib, pytest, notebook and ipykernel as follows.
+| File or folder | Purpose |
+| --- | --- |
+| `main.ipynb` | Runs the program and shows the results |
+| `data/` | Stores the four hospital files and two sample files |
+| `appointment.py` | Defines the Appointment class |
+| `hospital_manager.py` | Manages bookings and checks for conflicts |
+| `validation.py` | Checks IDs and dates |
+| `appointment_utils.py` | Searches, filters and exports appointments |
+| `beds.py` | Updates bed availability |
+| `attendance.py` | Calculates attendance and no-show rates |
+| `waiting.py` | Calculates average waiting times |
+| `charts.py` | Creates two bar charts |
+| `test_appointment.py` | Tests appointment creation and cancellation |
+| `test_reports.py` | Tests bed changes, reports and booking conflicts |
+| `requirements.txt` | Lists the packages to install |
+| `.gitignore` | Keeps local settings and generated reports out of Git |
+| `README.md` | Explains how to set up and run the project |
 
-Download Code → Download ZIP on GitHub and extract it. Open the folder containing main.ipynb in VS Code, then choose Terminal → New Terminal. Confirm README.md and data are visible in this folder.
+## 3. Setup
 
-**macOS (Terminal)**
+We used VS Code for the Python files and Jupyter Notebook for the main program. The project uses pandas, Matplotlib, pytest, notebook and ipykernel. Python includes datetime and unittest.
+
+1. Install [Python](https://www.python.org/downloads/) and [VS Code](https://code.visualstudio.com/). The course allows Python 3.12, 3.13 and 3.14. The commands below use 3.13. If you use another version, change the version number in the first command.
+2. On GitHub, select **Code → Download ZIP** and extract the ZIP file.
+3. In VS Code, select **File → Open Folder**. Open the folder containing `main.ipynb` and `requirements.txt`.
+4. Select **Terminal → New Terminal**. On Windows, choose **Command Prompt** from the terminal menu.
+5. Run the commands for your computer. Keep this terminal open for Section 5.
+
+### macOS
 
 ```sh
-python3.12 -m venv .venv
+python3.13 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
-**Windows (Command Prompt)**
+### Windows (Command Prompt)
 
 ```bat
-py -3.12 -m venv .venv
+py -3.13 -m venv .venv
 .venv\Scripts\activate.bat
 python -m pip install -r requirements.txt
 ```
-
-Keep the same terminal open for section 5.
 
 ## 4. Project Requirements
 
 ### Part 1
 
-1. Classes: Appointment and HospitalManager. HospitalManager contains Appointment objects, demonstrating composition.
-2. Functions: validate_id(), validate_date(), search_appointments(), and save_appointments().
-3. Libraries: Pandas for data processing. Matplotlib compares outcome percentages and mean waiting minutes.
-4. Exceptions and Pytest: Invalid IDs, invalid dates, and scheduling conflicts are handled. Pytest collects two appointment tests and five additional regression tests. attendance.py also handles file loading errors.
-5. Data I/O: Read original CSV files and export updated appointment records.
-6. Loops and conditions: For loops and if statements are used to process and validate appointments.
-7. Data types: Lists, dictionaries, strings, and integers.
-8. Special methods: __str__() displays appointment details, and __len__() returns the number of appointments.
-9. Documentation: Docstrings and comments explain the code.
-10. The __name__ guard in attendance.py runs a standalone summary only when invoked directly.
+1. **Classes and composition** — Each `HospitalManager` stores a list of `Appointment` objects.
+2. **Functions** — `validate_id()` checks IDs and `search_appointments()` finds a patient's bookings.
+3. **Libraries** — We use pandas to clean and summarize data and Matplotlib to draw charts.
+4. **Exceptions and tests** — The program handles invalid bookings and file errors. We use pytest to run seven tests.
+5. **Data input and output** — We read CSV files and save updated records and reports.
+6. **Loops and conditions** — We use `for` loops and `if` statements to check bookings and find conflicts.
+7. **Data types** — We use lists and dictionaries for records, strings for statuses and integers for IDs.
+8. **Special methods** — `__str__()` shows appointment details and `__len__()` counts appointments.
+9. **Documentation** — Docstrings describe the modules, classes and functions. Comments explain key decisions.
+10. **Program entry** — The `if __name__ == "__main__":` check in `attendance.py` prints a report only when we run the file directly.
 
 ### Part 2
 
-1. List comprehension: Process and select appointment records.
-2. Built-in module: Use datetime to process and validate dates.
-3. Generator: Use yield in appointments_by_status().
-4. Set operations: Use sets and set intersection to process patient IDs.
+1. **List comprehension** — We collect appointment IDs to find the next available ID.
+2. **Built-in module** — We use `datetime` to check appointment dates.
+3. **Generator** — `appointments_by_status()` uses `yield` to return one matching appointment at a time.
+4. **Set operations** — We use `intersection()` to find patients with both completed and cancelled appointments.
 
 ### Grading Rubrics
 
-- Correctness: Appointment functions are tested with valid and invalid inputs.
-- Part 1 and Part 2: Explained above.
-- Code quality: Separate modules, clear variable names, and docstrings.
-- README: Project description, setup, and running instructions.
-- Presentation (5 + 7 points) requires a user pitch followed by a live notebook run. See section 8.
+- **Correctness and requirements (50 points)** — Parts 1 and 2 explain where we used each Python feature. Section 5 lists the tests and expected results.
+- **Code quality (20 points)** — We grouped related functions into separate files and used descriptive names, docstrings and comments.
+- **Documentation and presentation (20 points)** — Sections 2–5 cover the files, setup and program output. Section 8 is for the project introduction and live demo.
 
-## 5. Run and verify
+## 5. How to Run the Project
 
-From the activated environment run each command in order.
+In the terminal from Section 3, run these commands one at a time.
 
 ```sh
 python -m ipykernel install --user --name group8 --display-name "Python 3 (Group 8)"
@@ -108,40 +118,53 @@ python attendance.py
 python -m notebook
 ```
 
-1. Expect seven passing tests and a standalone summary of 95.27% completed and 4.73% missed.
-2. In the browser open main.ipynb. Choose Kernel → Change Kernel → Python 3 (Group 8). Restart the kernel and run all cells in order.
-3. Sections 1–6 load data and exercise bookings. Printed validation errors are intentional. The new booking is cancelled and updated_appointments.csv should have 1,001 rows.
-4. Section 7 admits patient 2 to C02 and discharges patient 1 from C01. Expect three free beds. To try another patient, rerun the ward setup cell first, edit the admit call and run the following cells. To resume a saved ward, change data/demo_beds.csv to updated_beds.csv in the setup cell.
-5. Sections 8–9 show summaries and two charts. Check updated_beds.csv, attendance_summary.csv, wait_summary.csv and hospital_report.png beside the notebook. Each run overwrites these reports and leaves data/ unchanged.
+The tests should show **7 passed**. The attendance report should show **95.27% completed** and **4.73% no-shows**. The last command starts Jupyter Notebook.
+
+1. Open `main.ipynb` in the browser.
+2. Choose **Kernel → Change Kernel → Python 3 (Group 8)**.
+3. Restart the kernel and run all cells from top to bottom.
+
+### Expected Results
+
+| Notebook sections | What you should see |
+| --- | --- |
+| 1–6 | The program creates and cancels a booking. The exported file has 1,001 rows. Some examples show error messages for invalid bookings. |
+| 7 | Patient 2 moves into bed C02 and patient 1 leaves bed C01. Three beds are available. |
+| 8–9 | Two charts show appointment outcomes and sample waiting times. The average wait is 13 minutes in the morning and 23 minutes in the afternoon. |
+
+To try a different admission, rerun the first code cell in Section 7 to reset the beds. Change the bed and patient ID in `ward.admit()`, then run the remaining cells.
+
+The program saves five files next to `main.ipynb` and replaces them on each run. The input files in `data/` stay unchanged.
+
+- `updated_appointments.csv`
+- `updated_beds.csv`
+- `attendance_summary.csv`
+- `wait_summary.csv`
+- `hospital_report.png`
 
 ## 6. Group Members
 
-Bohan Jiang
-- Email: bjiang15@stevens.edu
-- Stevens ID:20044488
-
-Zhihao Zhang
-- Email: zzhang110@stevens.edu
-- Stevens ID:20043790
+| Name | Email | Stevens ID |
+| --- | --- | --- |
+| Bohan Jiang | bjiang15@stevens.edu | 20044488 |
+| Zhihao Zhang | zzhang110@stevens.edu | 20043790 |
 
 ## 7. Main Contributions
 
 ### Bohan Jiang
 
-- GitHub repository setup.
-- Data loading and preprocessing.
-- Appointment and HospitalManager classes.
-- Appointment creation, cancellation, and search.
-- ID and date validation.
-- Exception handling.
-- Appointment filtering and CSV export.
-- Python modules and Pytest tests.
-- README documentation.
+- Set up the GitHub repository and prepared the hospital data.
+- Built the appointment classes and added ID, date and booking checks.
+- Added search, filtering, CSV export and two appointment tests.
+- Wrote the first version of the README.
 
 ### Zhihao Zhang
 
-- Assigned scope with AI assistance: ward simulation, attendance and wait analysis, charts, regression tests, notebook integration and documentation.
+- Responsible for bed management, including admissions and discharges.
+- Responsible for attendance reports, waiting time analysis and charts.
+- Set up the Python environment and ran the full notebook and all seven tests.
+- Checked the charts and exported CSV files.
 
 ## 8. Project Video
 
-YouTube Unlisted link pending team recording and upload.
+YouTube (Unlisted) — Link to be added after recording.
