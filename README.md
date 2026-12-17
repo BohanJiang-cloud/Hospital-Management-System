@@ -167,4 +167,5 @@ The program saves five files next to `main.ipynb` and replaces them on each run.
 
 ## 8. Project Video
 
-YouTube (Unlisted) — Link to be added after recording.
+YouTube (Unlisted) — https://youtu.be/OVgzSPLL0go
+Duration: 3 minutes and 32 seconds.
